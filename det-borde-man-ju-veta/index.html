@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Det borde man ju veta! – poängräknare</title>
+<meta name="description" content="Poängräknare för Det borde man ju veta!: rätt svar 0, fel på lätt −3, medel −2, svår −1. 10 rundor, flera spelare och topplista.">
+<meta name="theme-color" content="#ff7a00">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f1,#1c130b);--card:light-dark(#fff,#2a1c10);--ink:light-dark(#2a1a0c,#fbeee0);--mute:light-dark(#8a6f58,#b9a088);--or:#ff7a00;--or2:light-dark(#e86400,#ff9a3d);--line:light-dark(#f0dcc8,#4a3320);--good:light-dark(#1f8a4c,#5fd38f);--bad:light-dark(#c62828,#ff7b72)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--or);color:#fff;padding:14px 16px 0;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #0003}
+.top{display:flex;align-items:center;gap:10px;max-width:720px;margin:auto}
+h1{font-size:21px;font-weight:800;margin:0;flex:1;line-height:1.1}
+h1 a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+.ico{background:#fff3;color:#fff;padding:0 14px;font-weight:600}
+.tabs{display:flex;gap:6px;overflow-x:auto;max-width:720px;margin:12px auto 0;padding-bottom:10px}
+.tab{flex:none;background:#fff3;color:#fff;padding:6px 14px;border-radius:22px;display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.tab b{font-size:13px;font-weight:600}.tab span{font-size:20px;font-weight:800}
+.tab.on{background:#fff;color:var(--or2)}
+.tab.add{justify-content:center;font-weight:800;font-size:22px;padding:0 16px}
+main{max-width:720px;margin:auto;padding:16px 16px 40px}
+.score{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.score h2{margin:0;font-size:40px;font-weight:800;line-height:1.05}
+.score small{color:var(--mute);font-size:14px;text-align:right}
+.name{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+input{font:inherit;font-size:20px;font-weight:600;width:100%;min-height:46px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:4px 10px}
+.del{background:transparent;color:var(--mute);padding:0 10px;font-size:14px}
+.row{display:grid;grid-template-columns:30px minmax(0,1fr) 44px;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:8px}
+.n{color:var(--mute);font-weight:600;text-align:center}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.opt{background:var(--bg);color:var(--ink);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:4px 2px}
+.opt b{font-size:18px;font-weight:800}.opt small{font-size:11px;color:var(--mute)}
+.opt.on{border-color:transparent;background:var(--bad);color:#fff}.opt.on small{color:#fffd}
+.opt.ok.on{background:var(--good)}
+.p{text-align:right;font-size:22px;font-weight:800}
+.p.neg{color:var(--bad)}.p.zero{color:var(--good)}
+.sub{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px 14px;font-weight:800;font-size:20px}
+.sub small{font-size:14px;font-weight:600;color:var(--mute)}
+.sub>span:first-child{color:var(--mute);font-weight:600;font-size:16px}
+.board{background:var(--or);color:#fff;border-radius:16px;padding:16px;margin-top:20px}
+.board h3{margin:0 0 10px;font-size:20px}
+.br{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:6px 0;border-top:1px solid #fff4}
+.br small{grid-column:2/4;font-size:13px;opacity:.85;margin-top:-4px}
+.br b{font-size:20px}
+.set{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.set summary{font-weight:600;cursor:pointer;min-height:30px}
+.set label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.set label input{width:90px;text-align:center}
+.rules{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.rules th,.rules td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.hint{color:var(--mute);font-size:14px;margin-top:12px}
+.btn{background:var(--or);color:#fff;font-weight:800;padding:0 18px;margin-top:14px;width:100%}
+.btn.ghost{background:transparent;color:var(--or2);border:2px solid var(--or2)}
+dialog{border:0;border-radius:16px;padding:20px;max-width:340px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog .r{display:flex;gap:10px;margin-top:16px}dialog .r button{flex:1;margin:0}
+@media(max-width:420px){.row{grid-template-columns:22px minmax(0,1fr) 36px;gap:6px;padding:8px}.opt b{font-size:16px}.score h2{font-size:34px}h1{font-size:18px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1><a href="/">Det borde man ju veta!</a></h1><button class="ico" id="newGame" aria-label="Nytt spel">↻ Nytt</button></div>
+  <div class="tabs" id="tabs"></div>
+</header>
+<main>
+  <div class="score"><h2 id="total">Poäng: 0</h2><small id="prog"></small></div>
+  <div class="name"><input id="pname" aria-label="Spelarens namn" autocomplete="off"><button class="del" id="delP">Ta bort spelare</button></div>
+  <div id="rows"></div>
+  <div class="board" id="board"></div>
+  <details class="set">
+    <summary>Regler &amp; inställningar</summary>
+    <p class="hint">Rätt svar ger inga poäng. Fel svar ger minuspoäng, och ju lättare frågan är, desto mer kostar ett fel. Efter 10 rundor vinner den som har minst minuspoäng (närmast 0). Vid lika poäng vinner den med flest rätt.</p>
+    <table class="rules">
+      <tr><th>Frågans nivå</th><th>Rätt</th><th>Fel</th></tr>
+      <tr><td>Lätt</td><td>0</td><td>−3</td></tr>
+      <tr><td>Medel</td><td>0</td><td>−2</td></tr>
+      <tr><td>Svår</td><td>0</td><td>−1</td></tr>
+    </table>
+    <label>Antal rundor <input id="qn" type="number" inputmode="numeric" min="1" max="50"></label>
+    <label>Delsumma var <input id="half" type="number" inputmode="numeric" min="0" max="50"> runda</label>
+    <p class="hint">Tryck på rätt knapp för varje runda. Tryck en gång till för att ångra.</p>
+  </details>
+  <p class="hint">Lägg appen på hemskärmen: öppna sidan i webbläsaren, välj <b>Dela → Lägg till på hemskärmen</b> (iPhone) eller <b>⋮ → Lägg till på startskärmen</b> (Android).</p>
+</main>
+<dialog id="dlg"><p id="dlgT"></p><div class="r"><button class="btn ghost" id="no">Avbryt</button><button class="btn" id="yes">Ja</button></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i);
+const KEY='dbmjv-v1';
+// Result codes: 0 = rätt, 1/2/3 = fel (svår/medel/lätt) → −1/−2/−3
+const OPTS=[{v:0,t:'Rätt',s:'0',ok:1},{v:1,t:'−1',s:'svår'},{v:2,t:'−2',s:'medel'},{v:3,t:'−3',s:'lätt'}];
+const fresh=()=>({qn:10,half:5,players:[{name:'Spelare 1',r:[]}],cur:0});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.players||!S.players.length)S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const pts=v=>v==null?null:-v;
+const tot=(p,from=0,to=S.qn)=>{let s=0;for(let i=from;i<to;i++){const x=pts(p.r[i]);if(x!=null)s+=x}return s};
+const right=p=>p.r.slice(0,S.qn).filter(v=>v===0).length;
+const played=p=>p.r.slice(0,S.qn).filter(v=>v!=null).length;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=n=>n<0?'−'+(-n):String(n);
+
+function render(){
+  if(S.cur>=S.players.length)S.cur=0;
+  const p=S.players[S.cur];
+  $('tabs').innerHTML=S.players.map((q,i)=>`<button class="tab${i===S.cur?' on':''}" data-i="${i}"><b>${esc(q.name)}</b><span>${fmt(tot(q))}</span></button>`).join('')+'<button class="tab add" id="addP" aria-label="Lägg till spelare">+</button>';
+  $('pname').value=p.name;
+  $('delP').hidden=S.players.length<2;
+  let h='';
+  for(let i=0;i<S.qn;i++){
+    h+=`<div class="row"><span class="n">${i+1}</span><div class="opts" role="group" aria-label="Runda ${i+1}">`+
+      OPTS.map(o=>`<button class="opt${o.ok?' ok':''}" data-q="${i}" data-v="${o.v}" aria-pressed="false"><b>${o.t}</b><small>${o.s}</small></button>`).join('')+
+      `</div><span class="p" id="p${i}"></span></div>`;
+    if(S.half>0&&(i+1)%S.half===0&&i+1<S.qn)h+=`<div class="sub"><span>Delsumma runda ${i+2-S.half}–${i+1}</span><span><span id="sub${i+1}"></span><small id="cum${i+1}"></small></span></div>`;
+  }
+  $('rows').innerHTML=h;
+  $('qn').value=S.qn;$('half').value=S.half;
+  update();
+}
+function update(){
+  const p=S.players[S.cur];
+  for(let i=0;i<S.qn;i++){
+    const v=p.r[i],x=pts(v),el=$('p'+i);
+    el.textContent=x==null?'':fmt(x);
+    el.className='p'+(x==null?'':x<0?' neg':' zero');
+    document.querySelectorAll(`.opt[data-q="${i}"]`).forEach(b=>{const on=+b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  }
+  for(let k=S.half;S.half>0&&k<S.qn;k+=S.half){const e=$('sub'+k);if(!e)continue;e.textContent=fmt(tot(p,k-S.half,k));$('cum'+k).textContent=k>S.half?` (totalt ${fmt(tot(p,0,k))})`:''}
+  $('total').textContent='Poäng: '+fmt(tot(p));
+  $('prog').innerHTML=`${played(p)} av ${S.qn} rundor · ${right(p)} rätt`;
+  document.querySelectorAll('.tab[data-i]').forEach(t=>t.querySelector('span').textContent=fmt(tot(S.players[+t.dataset.i])));
+  const rank=S.players.map(q=>({n:q.name,t:tot(q),r:right(q),pl:played(q)})).sort((a,b)=>b.t-a.t||b.r-a.r);
+  $('board').innerHTML=`<h3>${S.players.length>1?'Topplista – närmast 0 vinner':'Totalt'}</h3>`+rank.map((r,i)=>`<div class="br"><span>${i+1}.</span><span>${esc(r.n)}</span><b>${fmt(r.t)}</b><small>${r.r} rätt av ${r.pl} rundor</small></div>`).join('');
+  save();
+}
+function ask(t,fn){$('dlgT').textContent=t;const d=$('dlg');$('yes').onclick=()=>{d.close();fn()};$('no').onclick=()=>d.close();d.showModal()}
+
+$('rows').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b)return;
+  const p=S.players[S.cur],q=+b.dataset.q,v=+b.dataset.v;
+  p.r[q]=p.r[q]===v?null:v;
+  update();
+});
+$('tabs').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='addP'){S.players.push({name:'Spelare '+(S.players.length+1),r:[]});S.cur=S.players.length-1}
+  else S.cur=+t.dataset.i;
+  render();
+});
+$('pname').addEventListener('input',e=>{S.players[S.cur].name=e.target.value||'Spelare';const t=document.querySelector('.tab.on b');if(t)t.textContent=S.players[S.cur].name;update()});
+$('delP').onclick=()=>ask(`Ta bort ${S.players[S.cur].name}?`,()=>{S.players.splice(S.cur,1);S.cur=0;render()});
+$('newGame').onclick=()=>ask('Starta ett nytt spel? Alla poäng rensas, spelarna finns kvar.',()=>{S.players.forEach(p=>p.r=[]);S.cur=0;render();scrollTo(0,0)});
+$('qn').onchange=e=>{S.qn=Math.max(1,Math.min(50,+e.target.value||10));render()};
+$('half').onchange=e=>{S.half=Math.max(0,Math.min(50,+e.target.value||0));render()};
+render();
+}
+</script>
+</body>
+</html>
